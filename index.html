@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>抖音热点雷达 · 实时热点追踪</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/x-icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📡</text></svg>">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <span class="brand-icon">📡</span>
+                <h1>抖音热点雷达</h1>
+            </div>
+            <div class="nav-stats">
+                <div class="stat-item">
+                    <i class="fas fa-sync-alt"></i>
+                    <span>每 <strong>30分钟</strong> 更新</span>
+                </div>
+                <div class="stat-item">
+                    <i class="fas fa-fire"></i>
+                    <span><strong id="total-hotspots">0</strong> 个热点</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主内容区 -->
+    <main class="main-container">
+        <!-- 头部区域 -->
+        <header class="hero-section">
+            <div class="hero-content">
+                <h2 class="hero-title">实时追踪抖音热门话题</h2>
+                <p class="hero-subtitle">自动抓取、智能分析、可视化展示抖音平台最新热点趋势</p>
+                <div class="hero-stats">
+                    <div class="hero-stat">
+                        <div class="stat-number" id="last-update-time">--:--:--</div>
+                        <div class="stat-label">最后更新</div>
+                    </div>
+                    <div class="hero-stat">
+                        <div class="stat-number" id="top-hot-value">0</div>
+                        <div class="stat-label">最高热度</div>
+                    </div>
+                    <div class="hero-stat">
+                        <div class="stat-number" id="avg-hot-value">0</div>
+                        <div class="stat-label">平均热度</div>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-background">
+                <div class="gradient-circle"></div>
+                <div class="gradient-circle"></div>
+            </div>
+        </header>
+
+        <!-- 控制面板 -->
+        <section class="control-panel">
+            <div class="search-container">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="search-input" placeholder="搜索热点关键词..." autocomplete="off">
+                    <button class="clear-search" id="clear-search">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="filter-controls">
+                    <div class="filter-group">
+                        <label class="filter-label">
+                            <i class="fas fa-filter"></i>
+                            筛选：
+                        </label>
+                        <div class="filter-buttons">
+                            <button class="filter-btn active" data-filter="all">
+                                <i class="fas fa-globe"></i>
+                                全部
+                            </button>
+                            <button class="filter-btn" data-filter="high">
+                                <i class="fas fa-fire"></i>
+                                高热
+                            </button>
+                            <button class="filter-btn" data-filter="rising">
+                                <i class="fas fa-chart-line"></i>
+                                上升
+                            </button>
+                            <button class="filter-btn" data-filter="new">
+                                <i class="fas fa-star"></i>
+                                最新
+                            </button>
+                        </div>
+                    </div>
+                    <div class="sort-controls">
+                        <select id="sort-select" class="sort-select">
+                            <option value="hot-desc">按热度降序</option>
+                            <option value="hot-asc">按热度升序</option>
+                            <option value="time-desc">按时间最新</option>
+                            <option value="time-asc">按时间最早</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 加载状态 -->
+        <div class="loading-state" id="loading-state">
+            <div class="loading-content">
+                <div class="loading-spinner">
+                    <div class="spinner-circle"></div>
+                    <div class="spinner-circle"></div>
+                    <div class="spinner-circle"></div>
+                </div>
+                <p class="loading-text">正在加载热点数据...</p>
+                <p class="loading-subtext">每30分钟自动更新一次</p>
+            </div>
+        </div>
+
+        <!-- 热点列表 -->
+        <section class="hotspots-section" id="hotspots-section">
+            <div class="section-header">
+                <h3 class="section-title">
+                    <i class="fas fa-bolt"></i>
+                    实时热点榜
+                </h3>
+                <div class="section-actions">
+                    <button class="action-btn" id="refresh-btn">
+                        <i class="fas fa-redo"></i>
+                        刷新数据
+                    </button>
+                    <button class="action-btn secondary" id="export-btn">
+                        <i class="fas fa-download"></i>
+                        导出数据
+                    </button>
+                </div>
+            </div>
+
+            <div class="hotspots-grid" id="hotspots-grid">
+                <!-- 热点卡片将通过JavaScript动态生成 -->
+            </div>
+
+            <!-- 空状态 -->
+            <div class="empty-state" id="empty-state">
+                <div class="empty-icon">
+                    <i class="fas fa-search fa-3x"></i>
+                </div>
+                <h3 class="empty-title">未找到相关热点</h3>
+                <p class="empty-description">尝试调整搜索关键词或筛选条件</p>
+                <button class="empty-action" id="reset-filters">
+                    <i class="fas fa-undo"></i>
+                    重置所有筛选
+                </button>
+            </div>
+        </section>
+
+        <!-- 数据统计 -->
+        <section class="stats-section">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-chart-bar"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h4 class="stat-title">热度分布</h4>
+                        <div class="stat-chart" id="heat-distribution">
+                            <!-- 热度分布图表 -->
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h4 class="stat-title">更新时间线</h4>
+                        <div class="update-timeline" id="update-timeline">
+                            <!-- 更新时间线 -->
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-tags"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h4 class="stat-title">热门标签</h4>
+                        <div class="tags-cloud" id="tags-cloud">
+                            <!-- 标签云 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-info">
+                <div class="footer-brand">
+                    <span class="footer-icon">📡</span>
+                    <h3>抖音热点雷达</h3>
+                </div>
+                <p class="footer-description">
+                    一个纯前端的抖音热点追踪工具，部署在GitHub Pages上，每30分钟自动更新热点数据。
+                </p>
+                <div class="footer-links">
+                    <a href="https://github.com/你的用户名/抖音热点雷达" target="_blank" class="footer-link">
+                        <i class="fab fa-github"></i>
+                        GitHub项目
+                    </a>
+                    <a href="#" class="footer-link" id="about-link">
+                        <i class="fas fa-info-circle"></i>
+                        关于本项目
+                    </a>
+                </div>
+            </div>
+            <div class="footer-meta">
+                <div class="meta-item">
+                    <i class="fas fa-database"></i>
+                    <span>数据来源：今日热榜API</span>
+                </div>
+                <div class="meta-item">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>仅用于学习研究</span>
+                </div>
+                <div class="meta-item">
+                    <i class="fas fa-code"></i>
+                    <span>最后更新：<span id="footer-update-time">--:--:--</span></span>
+                </div>
+            </div>
+            <div class="footer-copyright">
+                <p>© 2026 抖音热点雷达 · 基于GitHub Pages部署 · 数据每30分钟自动更新</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 模态框 - 关于 -->
+    <div class="modal" id="about-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fas fa-info-circle"></i>
+                    关于抖音热点雷达
+                </h3>
+                <button class="modal-close" id="close-about-modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="about-section">
+                    <h4>项目简介</h4>
+                    <p>抖音热点雷达是一个纯前端的抖音热点追踪工具，部署在GitHub Pages上，每30分钟自动更新热点数据。</p>
+                </div>
+                <div class="about-section">
+                    <h4>技术架构</h4>
+                    <ul>
+                        <li><strong>前端</strong>: HTML5 + CSS3 + JavaScript (ES6+)</li>
+                        <li><strong>数据抓取</strong>: GitHub Actions + Python脚本</li>
+                        <li><strong>部署</strong>: GitHub Pages静态托管</li>
+                        <li><strong>自动化</strong>: 每30分钟自动更新数据</li>
+                    </ul>
+                </div>
+                <div class="about-section">
+                    <h4>数据来源</h4>
+                    <p>数据通过多个公开API获取，包括今日热榜API等。如果API不可用，系统会自动生成模拟数据确保网站正常运行。</p>
+                </div>
+                <div class="about-section">
+                    <h4>使用说明</h4>
+                    <p>本工具仅用于学习研究目的，请遵守相关平台的使用条款。数据来源于公开API，不保证实时性和准确性。</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-action-btn" id="close-modal-btn">
+                    关闭
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 脚本 -->
+    <script src="script.js"></script>
+</body>
+</html>
